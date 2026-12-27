@@ -1,57 +1,63 @@
 # Dataview Note Freeze
 
-[中文说明](README.zh-CN.md) · [Install](#installation)
+[中文说明](README.zh-CN.md) · [Installation](#installation)
 
-**Pause one DataviewJS dashboard. Let the others update.**
+Pause automatic DataviewJS refreshes on a single note while other notes continue updating normally.
 
-![Watch two notes diverge, refresh the paused one manually, then resume both.](docs/demo.gif)
+Useful for heavy DataviewJS dashboards or summary notes that otherwise recalculate and flicker whenever any file in the vault changes, or when you want to hold one view static and refresh it manually on demand.
 
-Requires Dataview with JavaScript queries enabled. Run **Pause or resume DataviewJS refresh in current note**. The count may become stale. Use **Refresh pending DataviewJS blocks in current note** to catch up once. Run the first command again to resume. Ordinary Dataview queries are unaffected.
-
-## Tested configuration
-
-Verified initial rendering, per-note pause, manual refresh and resume with Obsidian 1.16.2 and Dataview 0.5.68. Only DataviewJS is affected.
+![Compare a live dashboard with a frozen one, manually refresh the frozen note once, then resume automatic updates.](docs/demo.gif)
 
 ## Features
 
-- **Per-note pause & resume**: Freeze or resume automatic DataviewJS refreshes on the active Markdown note via command.
-- **Initial render still works**: Opening a frozen note still renders its DataviewJS blocks once (`lastReload === 0`), and only subsequent background refreshes are deferred.
-- **Manual refresh on demand**: Run **Refresh pending DataviewJS blocks in current note** while keeping the note frozen.
-- **Automatic path tracking**: Keeps the frozen list in sync when notes or parent folders are renamed or deleted.
-- **Safe Dataview compatibility checks**: Verifies both Dataview version (`0.5.x` by default) and the runtime `DataviewJSRenderer` interface before patching, and restores the original method cleanly on unload.
-- **Settings management**: View Dataview connection status, manage frozen notes individually or resume all at once, and optionally allow untested Dataview versions that pass the interface check.
+- **Per-note pause and resume**: Freeze or resume automatic DataviewJS refreshes for the active Markdown note via command, without affecting other notes.
+- **Initial render preserved**: Opening a frozen note still renders its DataviewJS blocks once. Only subsequent background refreshes triggered by vault changes are deferred.
+- **Manual refresh on demand**: Run **Refresh pending DataviewJS blocks in current note** to update a frozen note once without unfreezing it.
+- **Automatic path tracking**: Keeps the frozen list updated when notes or parent folders are renamed, moved, or deleted.
+- **Settings overview**: View Dataview connection status, inspect all frozen notes, and resume them individually or all at once.
 
-## Commands
+## Quick start
+
+1. Install [Dataview](https://github.com/blacksmithgu/obsidian-dataview) and turn on **Enable JavaScript Queries** in its settings.
+2. Open the note you want to freeze and run **Pause or resume DataviewJS refresh in current note**.
+3. Run **Refresh pending DataviewJS blocks in current note** whenever you want a single manual update while keeping the note frozen.
+4. Run the first command again to resume automatic refreshes.
+
+## Commands & Settings
+
+### Commands
 
 - **Pause or resume DataviewJS refresh in current note**: Toggle automatic DataviewJS refreshes for the active Markdown note.
-- **Refresh pending DataviewJS blocks in current note**: Immediately run deferred DataviewJS refreshes for the active frozen note without unfreezing it.
+- **Refresh pending DataviewJS blocks in current note**: Immediately run deferred DataviewJS refreshes for the active frozen note while keeping it frozen.
 
-## Requirements
+### Settings
 
-- [Dataview](https://github.com/blacksmithgu/obsidian-dataview) plugin (default range `0.5.x`. Mock tests do not establish compatibility with every release).
+Open **Settings → Dataview Note Freeze** to check Dataview status, manage frozen notes, or allow testing on other Dataview versions that pass the runtime interface check.
+
+## Notes & Compatibility
+
+- **DataviewJS only**: Ordinary Dataview (DQL) queries are not affected.
+- **Requirements and tested environment**: Requires [Dataview](https://github.com/blacksmithgu/obsidian-dataview). Enabled by default for Dataview `0.5.x`, with a runtime compatibility check before hooking into DataviewJS and full restoration on unload. Verified in a real vault on Obsidian 1.16.2 with Dataview 0.5.68 (automated tests do not guarantee compatibility with every Dataview release).
 
 ## Installation
 
 ### Manual installation
 
-If using the plugin ZIP from Releases, extract it into `.obsidian/plugins/` so the entry point is `dataview-note-freeze/main.js`. Reload and enable the plugin. Alternatively, install individual files as follows.
-
-1. Download `main.js` and `manifest.json` from the latest release.
-2. Copy them into `<your-vault>/.obsidian/plugins/dataview-note-freeze/`.
-3. Reload Obsidian and enable **Dataview Note Freeze** under **Settings → Community plugins**.
+- **From ZIP**: Download `dataview-note-freeze-<version>.zip` from [Releases](https://github.com/RandomSophia/dataview-note-freeze/releases), extract it into `<your-vault>/.obsidian/plugins/` so `dataview-note-freeze/main.js` exists, then reload Obsidian and enable **Dataview Note Freeze** in **Settings → Community plugins**.
+- **Individual files**: Download `main.js` and `manifest.json` from the latest release and place them in `<your-vault>/.obsidian/plugins/dataview-note-freeze/`.
 
 ### Build from source
 
-No external build packages are required (Node.js 18+):
+Requires Node.js 18+ (no external packages needed):
 
 ```bash
 node build.cjs
 node tests/run.cjs
 ```
 
-## Reporting a problem
+## Issues
 
-Open an issue with your OS, Obsidian and plugin versions, steps and expected result. Use a fictional note instead of private content.
+Open an issue with your OS, Obsidian version, plugin version, steps to reproduce, and expected result. Use sample text instead of private notes.
 
 ## License
 
